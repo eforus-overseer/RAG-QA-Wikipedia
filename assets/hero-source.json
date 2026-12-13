@@ -1,0 +1,22 @@
+{
+  "title": "Main Reading Room of the Library of Congress in the Thomas Jefferson Building",
+  "author": "Carol M. Highsmith",
+  "license": "Public domain",
+  "license_short_name": "Public domain",
+  "license_template": "PD-Highsmith",
+  "license_url": "https://commons.wikimedia.org/wiki/Template:PD-Highsmith",
+  "rights_url": "https://www.loc.gov/rr/print/res/482_high.html",
+  "attribution_required": false,
+  "source_url": "https://commons.wikimedia.org/wiki/File:LOC_Main_Reading_Room_Highsmith.jpg",
+  "download_url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/LOC_Main_Reading_Room_Highsmith.jpg",
+  "commons_file": "File:LOC Main Reading Room Highsmith.jpg",
+  "date": "2009",
+  "loc_digital_id": "highsm.11604",
+  "loc_reproduction_number": "LC-DIG-highsm-11604",
+  "description": "Main Reading Room of the Library of Congress in the Thomas Jefferson Building. Carol M. Highsmith stipulated that her photographs are in the public domain. The Wikimedia Commons file page marks the file with {{PD-Highsmith}} and reports AttributionRequired false.",
+  "pixelize": {
+    "tool": "Pillow",
+    "downscale": "120 px wide, BOX resampling",
+    "upscale": "1200 px wide, NEAREST"
+  }
+}
