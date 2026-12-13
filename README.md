@@ -1,26 +1,52 @@
 # RAG Question Answering over Wikipedia
 
+![](assets/hero.png)
+
 **Assignment 3 — Text Retrieval and Search Engines**
 *Reichman University (RUNI), Semester 1, 2026*
 
 A Retrieval-Augmented Generation (RAG) pipeline for open-domain question answering over the full Wikipedia corpus. The system retrieves relevant passages using an ensemble of BM25 and Query Likelihood (QLD), reranks with a BGE cross-encoder, and generates concise answers via a fine-tuned LLM with few-shot prompting.
 
-**Authors:** [eforus-overseer](https://github.com/eforus-overseer-Pecani) & Raz Cohen
+**Authors:** [eforus-overseer](https://github.com/eforus-overseer) & Raz Cohen
 
 ---
 
 ## Pipeline
 
-```
-Question
-  -> Entity extraction + query variant generation
-  -> Ensemble retrieval: BM25 (weight=0.7) + QLD (weight=0.3) over Wikipedia KILT index
-  -> BGE cross-encoder reranking (top-10 from 30 candidates)
-  -> Context assembly (top-N passages, max 800 chars)
-  -> Few-shot LLM generation (4 examples + system prompt)
-  -> Smart retry: if answer is suspicious, retry with expanded context
-  -> Final answer
-```
+![Question to entity extraction and query variants, BM25 0.7 plus QLD 0.3 ensemble over Wikipedia KILT, BGE cross-encoder rerank of the top 10 of 30, context assembly, few-shot LLM, then a suspicious-answer check that returns the answer or retries with expanded context](assets/pipeline.svg)
+
+## Answer quality
+
+The saved runs report token-overlap F1. The Databricks pipeline names a previous F1 of 30.1% and a target of 32%+. The V5.8 notebook records **30.94%** on 100 training questions (`random_state=42`).
+
+Per-stage scores for BM25 alone, the BM25+QLD ensemble, reranking, and retry are not in the notebooks. The chart shows the two F1 figures that were saved.
+
+![Reported token F1 is 30.94% on the V5.8 check and 30.1% before](assets/charts/stage-accuracy.png)
+
+## Worked example
+
+From the V5.8 quick test (`verbose=True`). The first attempt and the final answer are the same string, so retry did not run.
+
+**where is wellsville missouri?**
+
+| Step | Value |
+| --- | --- |
+| Entity | `wellsville missouri` |
+| Query variant 1 | `wellsville missouri` |
+| Query variant 2 | `wellsville missouri?` |
+| Query variant 3 | `wellsville missouri wikipedia` |
+| Passages before rerank | Not in the saved output |
+| Passages after rerank | Not in the saved output |
+| Model answer | Wellsville, Missouri |
+| Gold answer | Not in the saved output |
+
+The entity and query variants are what `extract_entities_v5` and `generate_query_variants` return for this question. The notebook log prints the question and the answer.
+
+## Logged retry check
+
+The quick test is the only saved log that prints retry decisions. It covers 14 questions. Each one prints `First attempt`, and the log has no `Suspicious answer, retrying` line, so retry changed none of them. The full test generated 2,032 predictions and did not record how many of those answers retry changed.
+
+![All 14 logged answers stayed on the first attempt](assets/charts/retry-rescue.png)
 
 ## Key Design Decisions
 
@@ -64,8 +90,15 @@ This catches cases where the initially retrieved context didn't contain the answ
 
 ```
 RAG-QA-Wikipedia/
+├── assets/
+│   ├── charts/
+│   │   ├── stage-accuracy.png
+│   │   └── retry-rescue.png
+│   ├── hero.png
+│   ├── hero-source.json
+│   └── pipeline.svg
 ├── notebooks/
-│   ├── rag-q-a-v5-8.ipynb             # Main RAG pipeline (Kaggle notebook)
+│   ├── rag-q-a-v5-8.ipynb              # Main RAG pipeline (Kaggle notebook)
 │   ├── rag_pipeline_databricks.py      # Databricks version with full pipeline
 │   └── rag-analysis-notebook.ipynb     # Results analysis
 └── README.md
@@ -129,8 +162,3 @@ Academic project — Reichman University, 2026.
 
 
 <!-- codex-pixel-art -->
-## Project visual
-
-![Pixel-art cover for RAG-QA-Wikipedia](assets/project-cover.png)
-
-<sub>Pixel-art adaptation of [OpenMoji open book](https://github.com/hfg-gmuend/openmoji/blob/master/color/618x618/1F4D6.png) by OpenMoji contributors, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source: OpenMoji.</sub>
